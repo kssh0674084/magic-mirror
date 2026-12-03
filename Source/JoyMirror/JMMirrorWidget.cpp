@@ -114,6 +114,20 @@ TSharedRef<SWidget> UJMMirrorWidget::RebuildWidget()
 						SAssignNew(ChipBox, SHorizontalBox)
 					]
 				]
+				+ SVerticalBox::Slot()
+				.AutoHeight()
+				[
+					SNew(SBorder)
+					.BorderImage(&BarBrush)
+					.Padding(FMargin(10, 5))
+					[
+						SNew(STextBlock)
+						.Text(FText::FromString(TEXT("解锁高级功能，请联系管理员 · 公司：七号智算")))
+						.Font(SmallFont)
+						.Justification(ETextJustify::Center)
+						.ColorAndOpacity(FLinearColor(0.55f, 0.62f, 0.75f, 1.0f))
+					]
+				]
 			]
 		]
 		+ SOverlay::Slot()

@@ -14,6 +14,7 @@
 #include "Misc/Paths.h"
 #include "HAL/FileManager.h"
 #include "MotionControllerComponent.h"
+#include "Misc/Base64.h"
 #include "Framework/Application/SlateApplication.h"
 #if PLATFORM_ANDROID
 #include "AndroidPermissionFunctionLibrary.h"
@@ -23,11 +24,18 @@ namespace
 {
 	const TCHAR* GFamilies[] = { TEXT("PICOUltra"), TEXT("PICO4"), TEXT("PICONeo3"), TEXT("PICOG3") };
 
-	const TCHAR* CharNames[] = { TEXT("宇航员"), TEXT("古装侠客"), TEXT("动漫主角") };
+	const TCHAR* CharNames[] = { TEXT("黑西装少年"), TEXT("古装白衣"), TEXT("动漫长发"), TEXT("红围巾萌娃") };
 	const TCHAR* CharPrompts[] = {
-		TEXT("将画面中的人物替换为一位身穿白色宇航服的宇航员，背景和其他物体保持不变。"),
-		TEXT("将画面中的人物替换为一位身穿古装的侠客，背景保持不变。"),
-		TEXT("将画面中的人物替换为动漫风格的主角，背景保持不变。")
+		TEXT("将我替换为参考图片中的角色。"),
+		TEXT("将我替换为参考图片中的角色。"),
+		TEXT("将我替换为参考图片中的角色。"),
+		TEXT("将我替换为参考图片中的角色。")
+	};
+	const TCHAR* CharRefFiles[] = {
+		TEXT("char1.jpg"),
+		TEXT("char2.jpg"),
+		TEXT("char3.jpg"),
+		TEXT("char4.jpg")
 	};
 
 	const TCHAR* StyleNames[] = { TEXT("像素风"), TEXT("动漫风") };
@@ -234,7 +242,8 @@ void AJMPlayerController::ApplyCurrentMode()
 {
 	if (ChipIndex == 0)
 	{
-		StartSession(CharPrompts[FMath::Clamp(CharacterIndex, 0, 2)], FString());
+		const int32 Index = FMath::Clamp(CharacterIndex, 0, 3);
+		StartSession(CharPrompts[Index], GetCharRefDataUrl(Index));
 	}
 	else if (ChipIndex == 1)
 	{
@@ -242,7 +251,7 @@ void AJMPlayerController::ApplyCurrentMode()
 	}
 }
 
-void AJMPlayerController::StartSession(const FString& Prompt, const FString& RefImageId)
+void AJMPlayerController::StartSession(const FString& Prompt, const FString& RefDataUrl)
 {
 	if (!Stream)
 	{
@@ -254,7 +263,7 @@ void AJMPlayerController::StartSession(const FString& Prompt, const FString& Ref
 		CameraSource->SetTargetSize(Cfg.Width, Cfg.Height);
 		CameraSource->SetJpegQuality(Cfg.Quality);
 	}
-	Stream->StartSession(Prompt, RefImageId, Cfg.Width, Cfg.Height, Cfg.Quality, Cfg.Steps,
+	Stream->StartSession(Prompt, RefDataUrl, Cfg.Width, Cfg.Height, Cfg.Quality, Cfg.Steps,
 	                     Cfg.MaxTemporalIds, 24);
 	ShowToast(TEXT("正在切换…"));
 }
@@ -567,10 +576,10 @@ void AJMPlayerController::ConfirmSelection()
 		break;
 
 	case EJMPage::Character:
-		if (PageIndex < 3)
+		if (PageIndex < 4)
 		{
 			CharacterIndex = PageIndex;
-			StartSession(CharPrompts[CharacterIndex], FString());
+			StartSession(CharPrompts[CharacterIndex], GetCharRefDataUrl(CharacterIndex));
 			ClosePage();
 			ChipIndex = 0;
 			RefreshChips();
@@ -751,6 +760,33 @@ void AJMPlayerController::ConfirmSelection()
 	default:
 		break;
 	}
+}
+
+FString AJMPlayerController::GetCharRefDataUrl(int32 Index)
+{
+	if (Index < 0 || Index >= 4)
+	{
+		return FString();
+	}
+	if (CharRefDataUrls.Num() < 4)
+	{
+		CharRefDataUrls.SetNum(4);
+	}
+	if (!CharRefDataUrls[Index].IsEmpty())
+	{
+		return CharRefDataUrls[Index];
+	}
+
+	const FString Path = FPaths::ProjectContentDir() / TEXT("Refs") / CharRefFiles[Index];
+	TArray<uint8> Data;
+	if (!FFileHelper::LoadFileToArray(Data, *Path))
+	{
+		UE_LOG(LogJoyMirror, Warning, TEXT("failed to load character ref %s"), *Path);
+		return FString();
+	}
+	const FString Url = FString::Printf(TEXT("data:image/jpeg;base64,%s"), *FBase64::Encode(Data));
+	CharRefDataUrls[Index] = Url;
+	return Url;
 }
 
 void AJMPlayerController::PreviewPhoto(int32 Index)

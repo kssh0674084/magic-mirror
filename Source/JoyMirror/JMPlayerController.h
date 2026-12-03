@@ -42,7 +42,8 @@ private:
 	// streaming
 	void ConnectStream();
 	void ApplyCurrentMode();
-	void StartSession(const FString& Prompt, const FString& RefImageId);
+	void StartSession(const FString& Prompt, const FString& RefDataUrl);
+	FString GetCharRefDataUrl(int32 Index);
 	void OnFrameReceived(const TArray<uint8>& Jpeg);
 	void UpdateVideoTexture(const TArray<uint8>& Jpeg);
 	void OnStreamStatus(const FString& Text);
@@ -116,6 +117,7 @@ private:
 	int32 StyleIndex = 1;      // 动漫风
 	TArray<FString> PageItems;
 	int32 PageColumns = 1;
+	TArray<FString> CharRefDataUrls;
 	TArray<FString> Chips;
 	FString KeypadText;
 

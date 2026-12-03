@@ -76,7 +76,7 @@ bool UJMStreamClient::IsConnected() const
 	return Socket.IsValid() && Socket->IsConnected();
 }
 
-void UJMStreamClient::StartSession(const FString& Prompt, const FString& RefImageId, int32 Width, int32 Height,
+void UJMStreamClient::StartSession(const FString& Prompt, const FString& RefDataUrl, int32 Width, int32 Height,
                                    int32 Quality, int32 Steps, int32 MaxTemporalIds, int32 Fps)
 {
 	TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
@@ -99,9 +99,9 @@ void UJMStreamClient::StartSession(const FString& Prompt, const FString& RefImag
 	Obj->SetNumberField(TEXT("static_diff_thresh"), 0.5);
 	Obj->SetBoolField(TEXT("profile_timings"), false);
 
-	if (!RefImageId.IsEmpty())
+	if (!RefDataUrl.IsEmpty())
 	{
-		Obj->SetStringField(TEXT("reference_image_id"), RefImageId);
+		Obj->SetStringField(TEXT("ref_image"), RefDataUrl);
 		Obj->SetStringField(TEXT("task_type"), TEXT("rv2v"));
 	}
 	else
@@ -218,7 +218,8 @@ void UJMStreamClient::HandleMessage(const FString& Message)
 		bSessionLive = true;
 		OnState.Broadcast(true, true);
 		OnStatus.Broadcast(TEXT("模型已就绪"));
-		UE_LOG(LogJoyMirror, Log, TEXT("session started"));
+		const bool bHasRef = Obj->HasField(TEXT("ref_image")) && Obj->GetBoolField(TEXT("ref_image"));
+		UE_LOG(LogJoyMirror, Log, TEXT("session started ref=%d"), bHasRef ? 1 : 0);
 	}
 	else if (Type == TEXT("session_granted"))
 	{

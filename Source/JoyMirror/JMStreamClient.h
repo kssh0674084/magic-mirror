@@ -29,7 +29,7 @@ public:
 	bool IsConnecting() const { return bConnecting; }
 
 	/** Start (or restart) a session; the server tears down the previous one. */
-	void StartSession(const FString& Prompt, const FString& RefImageId, int32 Width, int32 Height,
+	void StartSession(const FString& Prompt, const FString& RefDataUrl, int32 Width, int32 Height,
 	                  int32 Quality, int32 Steps, int32 MaxTemporalIds, int32 Fps);
 	void SendFrame(const TArray<uint8>& Jpeg);
 
