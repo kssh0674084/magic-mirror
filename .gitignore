@@ -1,0 +1,24 @@
+# Unreal Engine generated
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+.vs/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.xcodeproj
+*.xcworkspace
+.idea/
+
+# PICO OpenXR plugin build artifacts (source is committed)
+Plugins/PICOOpenXR/Binaries/
+Plugins/PICOOpenXR/Intermediate/
+
+# Local temp
+*.log
+*.bak
